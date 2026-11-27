@@ -36,3 +36,11 @@ override.tf.json
 # OS
 .DS_Store
 Thumbs.db
+
+# AWS credentials and private keys
+*.pem
+*.key
+.aws/
+
+# Terraform crash reports
+crash.*.log

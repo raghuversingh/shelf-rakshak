@@ -1,0 +1,52 @@
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: shelf-rakshak-backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: sqlite:////data/shelf_rakshak.db
+      SECRET_KEY: ${SECRET_KEY:?Create SECRET_KEY in root .env}
+      ACCESS_TOKEN_MINUTES: 720
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      SCHEDULER_INTERVAL_SECONDS: 60
+      NOTIFICATION_MODE: development
+    volumes:
+      - /opt/shelf-rakshak-data:/data
+    expose:
+      - "8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/docs', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: shelf-rakshak-frontend
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1/
+      interval: 30s
+      timeout: 5s
+      retries: 3
